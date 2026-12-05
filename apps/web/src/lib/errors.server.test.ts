@@ -39,7 +39,6 @@ describe("throw helpers", () => {
   })
 
   it("logs meta server-side without attaching it to the thrown error", () => {
-    warn.mockClear()
     const thrown = capture(() =>
       throwNotFound("Note not found", { noteId: "note_1" }),
     )

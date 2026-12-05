@@ -3,8 +3,6 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
-    "allowJs": true,
-    "checkJs": false,
     "types": ["vite/client", "node"],
     "paths": {
       "@/*": ["./src/*"],
@@ -19,7 +17,6 @@
     "vite.config.ts",
     "vitest.config.ts",
     "content-collections.ts",
-    "i18n/**/*.ts",
-    "i18n/paraglide/**/*.js"
+    "i18n/**/*.ts"
   ]
 }
