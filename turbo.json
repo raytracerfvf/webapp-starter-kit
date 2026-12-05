@@ -14,6 +14,8 @@
     "generate": { "cache": false },
     "test": { "dependsOn": ["codegen"] },
     "test:coverage": { "dependsOn": ["codegen"] },
-    "dev": { "dependsOn": ["^codegen", "codegen"], "cache": false, "persistent": true }
+    "dev": { "dependsOn": ["^codegen", "codegen"], "cache": false, "persistent": true },
+    "dev:tailnet": { "dependsOn": ["^codegen", "codegen"], "cache": false, "persistent": true },
+    "dev:lan": { "dependsOn": ["^codegen", "codegen"], "cache": false, "persistent": true }
   }
 }

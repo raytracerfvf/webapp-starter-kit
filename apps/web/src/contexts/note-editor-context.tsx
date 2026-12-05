@@ -57,10 +57,9 @@ export function NoteEditorProvider({
   useEffect(() => {
     if (!rehydrates) return
     store.temporal.getState().pause()
-    // rehydrate() is not guaranteed to return a promise.
-    void Promise.resolve(store.persist.rehydrate()).finally(() =>
-      store.temporal.getState().resume(),
-    )
+    void store.persist
+      .rehydrate()
+      .finally(() => store.temporal.getState().resume())
   }, [store, rehydrates])
   // Deliberate snapshot ownership: later note prop updates never reach the
   // store; identity changes remount via the route key (see state-management).

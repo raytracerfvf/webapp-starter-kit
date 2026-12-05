@@ -1,10 +1,10 @@
 import "@tanstack/react-start/server-only"
 
-import { createElement } from "react"
+import { type ComponentType, createElement } from "react"
 import { Resend } from "resend"
 import { z } from "zod"
 
-import { m } from "@/i18n"
+import { localizeHref, m } from "@/i18n"
 
 import { serverEnv } from "../env/server"
 import {
@@ -12,7 +12,10 @@ import {
   getRequestLogger,
 } from "../middleware/request-context.server"
 import { type RenderedEmail, renderEmail } from "./render.server"
+import { AccountExistsEmail } from "./templates/account-exists"
 import { MagicLinkEmail } from "./templates/magic-link"
+import { ResetPasswordEmail } from "./templates/reset-password"
+import { VerifyEmailEmail } from "./templates/verify-email"
 import { WelcomeEmail } from "./templates/welcome"
 
 const trustedOrigin = new URL(serverEnv.BETTER_AUTH_URL).origin
@@ -72,18 +75,35 @@ async function deliver(recipient: string, email: RenderedEmail, link?: string) {
   }
 }
 
+// Every link is checked against BETTER_AUTH_URL before it goes into an email.
+async function deliverLink(
+  recipient: string,
+  preview: string,
+  Template: ComponentType<{ url: string }>,
+  url: string,
+) {
+  const trustedUrl = validateTrustedUrl(url)
+  await deliver(
+    recipient,
+    await renderEmail(preview, createElement(Template, { url: trustedUrl })),
+    trustedUrl,
+  )
+}
+
 export const mailer = {
-  async sendMagicLink(recipient: string, url: string) {
-    const trustedUrl = validateTrustedUrl(url)
-    await deliver(
+  sendMagicLink: (recipient: string, url: string) =>
+    deliverLink(recipient, m.email_magic_preview(), MagicLinkEmail, url),
+  sendEmailVerification: (recipient: string, url: string) =>
+    deliverLink(recipient, m.email_verify_preview(), VerifyEmailEmail, url),
+  sendPasswordReset: (recipient: string, url: string) =>
+    deliverLink(recipient, m.email_reset_preview(), ResetPasswordEmail, url),
+  sendAccountExists: (recipient: string) =>
+    deliverLink(
       recipient,
-      await renderEmail(
-        m.email_magic_preview(),
-        createElement(MagicLinkEmail, { url: trustedUrl }),
-      ),
-      trustedUrl,
-    )
-  },
+      m.email_account_exists_preview(),
+      AccountExistsEmail,
+      localizeHref("/?signIn=true"),
+    ),
   async sendWelcome(recipient: string) {
     await deliver(
       recipient,

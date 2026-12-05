@@ -30,3 +30,9 @@ export const HomeSearchSchema = z.object({
     .regex(/^\/(?![/\\])[^\\]*$/)
     .optional(),
 })
+
+export const ResetPasswordSearchSchema = z.object({
+  // Better Auth appends `token` to a valid link and `error` instead of it to an
+  // expired or used one; anything else means "no usable link".
+  token: z.string().min(1).optional().catch(undefined),
+})

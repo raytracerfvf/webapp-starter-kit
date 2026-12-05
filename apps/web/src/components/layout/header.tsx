@@ -61,6 +61,11 @@ export function Header() {
                 <Link to="/admin">{m.nav_admin()}</Link>
               </Button>
             ) : null}
+            {auth.isAuthenticated && auth.passwordSignIn.enabled ? (
+              <Button asChild variant="ghost">
+                <Link to="/account">{m.nav_account()}</Link>
+              </Button>
+            ) : null}
             {auth.isAuthenticated ? (
               <Button asChild variant="ghost">
                 <Link to="/notes">{m.nav_notes()}</Link>
@@ -133,7 +138,6 @@ export function Header() {
       <SignInDialog
         open={signInOpen || signInRequested}
         onOpenChange={closeRequestedSignIn}
-        socialProviders={auth.socialProviders}
         redirectPath={search.redirect}
       />
     </>

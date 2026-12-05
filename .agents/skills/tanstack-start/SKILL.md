@@ -72,6 +72,23 @@ sanitizer → security headers → CSRF → SEO headers. Server-function
 errors are serialized before request middleware sees them, so `fnGuardMiddleware` sanitizes them as *function*
 middleware; both sanitizers share `sanitizeBoundaryError`.
 
+## Remote dev origins
+
+`pnpm dev:lan` and `pnpm dev:tailnet` (`apps/web/scripts/dev-remote.mjs`) open the dev server to other devices
+over HTTPS, which secure-context browser APIs require. `lan` serves `https://<LAN IP>:3000` with a self-signed
+certificate (`@vitejs/plugin-basic-ssl`; each device accepts a warning once). `tailnet` serves
+`https://<machine>.<tailnet>.ts.net` through a foreground `tailscale serve` that stops with the script; the
+tailnet needs MagicDNS and HTTPS certificates enabled.
+
+- The script sets `DEV_APP_ORIGIN`, `BETTER_AUTH_URL`, and `VITE_SITE_ORIGIN` to the remote origin; process
+  values win over the root `.env`. `vite.config.ts` derives `server.allowedHosts` from `DEV_APP_ORIGIN`, and
+  `DEV_LAN` adds `host: true` and the certificate plugin. HMR follows the page origin through both paths.
+- Better Auth's origin check and the mailer's link check trust only that origin while it runs, so sign in
+  through the printed URL, including on this machine. CSRF needs nothing: it compares against the request's
+  own origin.
+- OAuth sign-in works only after the provider app registers `<remote origin>/api/auth/callback/<provider>`;
+  magic links need nothing extra.
+
 ## Required tests
 
 - Search parsing, defaults, and `loaderDeps` behavior.

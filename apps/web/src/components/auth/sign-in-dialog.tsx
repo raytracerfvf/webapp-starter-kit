@@ -1,5 +1,5 @@
-import { Mail } from "lucide-react"
-import { useState } from "react"
+import { KeyRound, Mail } from "lucide-react"
+import { lazy, Suspense, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -11,23 +11,48 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { localizeHref, m } from "@/i18n"
-import type { SocialProviderAvailability } from "@/lib/auth/session"
+import { useAuth } from "@/lib/auth/use-auth"
 import {
   type SocialProvider,
   useSignInMutation,
 } from "@/lib/hooks/use-auth-mutations"
 
+import { CheckInbox } from "./check-inbox"
+
+// Loaded on demand: the password forms bring react-hook-form, which the rest
+// of the page shell does not need.
+const PasswordSignIn = lazy(() =>
+  import("./password-sign-in").then((module) => ({
+    default: module.PasswordSignIn,
+  })),
+)
+
 export function SignInDialog({
   open,
   onOpenChange,
-  socialProviders,
   redirectPath,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  socialProviders: SocialProviderAvailability
   redirectPath?: string | undefined
 }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        {/* Inside the content so closing the dialog resets every step. */}
+        <SignInMethods redirectPath={redirectPath} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function SignInMethods({
+  redirectPath,
+}: {
+  redirectPath?: string | undefined
+}) {
+  const { socialProviders, passwordSignIn } = useAuth()
+  const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState("")
   const hasSocialProvider = socialProviders.google || socialProviders.github
   // redirectPath arrives de-localized from the router rewrite.
@@ -45,106 +70,116 @@ export function SignInDialog({
       : m.auth_email_error()
     : null
 
+  if (showPassword) {
+    return (
+      <Suspense>
+        <PasswordSignIn
+          callbackUrl={callbackUrl}
+          verifiesEmail={passwordSignIn.verifiesEmail}
+          onBack={() => setShowPassword(false)}
+        />
+      </Suspense>
+    )
+  }
+  if (sent) return <CheckInbox description={m.auth_link_sent()} />
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogTitle>
-          {sent ? m.auth_check_inbox() : m.auth_sign_in()}
-        </DialogTitle>
-        <DialogDescription>
-          {sent
-            ? m.auth_link_sent()
-            : hasSocialProvider
-              ? m.auth_social_description()
-              : m.auth_email_description()}
-        </DialogDescription>
-        {sent ? (
-          <p className="mt-6 rounded-md bg-muted p-4 text-sm">
-            {m.auth_close_after_opening()}
-          </p>
-        ) : (
-          <div className="mt-6 grid gap-4">
-            {socialProviders.google ? (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={signIn.isPending}
-                onClick={() =>
-                  signIn.mutate({
-                    method: "social",
-                    provider: "google",
-                    callbackUrl,
-                  })
-                }
-              >
-                <GoogleMark />
-                {connecting("google")
-                  ? m.auth_connecting()
-                  : m.auth_continue_with_provider({ provider: "Google" })}
-              </Button>
-            ) : null}
-            {socialProviders.github ? (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={signIn.isPending}
-                onClick={() =>
-                  signIn.mutate({
-                    method: "social",
-                    provider: "github",
-                    callbackUrl,
-                  })
-                }
-              >
-                <GitHubMark />
-                {connecting("github")
-                  ? m.auth_connecting()
-                  : m.auth_continue_with_provider({ provider: "GitHub" })}
-              </Button>
-            ) : null}
-            {hasSocialProvider ? (
-              <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />
-                {m.auth_or()}
-                <span className="h-px flex-1 bg-border" />
-              </div>
-            ) : null}
-            <form
-              className="grid gap-4"
-              onSubmit={(event) => {
-                event.preventDefault()
-                signIn.mutate({
-                  method: "magicLink",
-                  email: email.trim(),
-                  callbackUrl,
-                })
-              }}
-            >
-              <div className="grid gap-2">
-                <Label htmlFor="sign-in-email">{m.auth_email_address()}</Label>
-                <Input
-                  id="sign-in-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </div>
-              {error ? (
-                <p className="text-sm text-destructive">{error}</p>
-              ) : null}
-              <Button type="submit" disabled={signIn.isPending}>
-                <Mail size={17} />
-                {signIn.isPending && signIn.variables?.method === "magicLink"
-                  ? m.auth_sending()
-                  : m.auth_email_link_action()}
-              </Button>
-            </form>
+    <>
+      <DialogTitle>{m.auth_sign_in()}</DialogTitle>
+      <DialogDescription>
+        {hasSocialProvider
+          ? m.auth_social_description()
+          : m.auth_email_description()}
+      </DialogDescription>
+      <div className="mt-6 grid gap-4">
+        {socialProviders.google ? (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={signIn.isPending}
+            onClick={() =>
+              signIn.mutate({
+                method: "social",
+                provider: "google",
+                callbackUrl,
+              })
+            }
+          >
+            <GoogleMark />
+            {connecting("google")
+              ? m.auth_connecting()
+              : m.auth_continue_with_provider({ provider: "Google" })}
+          </Button>
+        ) : null}
+        {socialProviders.github ? (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={signIn.isPending}
+            onClick={() =>
+              signIn.mutate({
+                method: "social",
+                provider: "github",
+                callbackUrl,
+              })
+            }
+          >
+            <GitHubMark />
+            {connecting("github")
+              ? m.auth_connecting()
+              : m.auth_continue_with_provider({ provider: "GitHub" })}
+          </Button>
+        ) : null}
+        {hasSocialProvider ? (
+          <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {m.auth_or()}
+            <span className="h-px flex-1 bg-border" />
           </div>
-        )}
-      </DialogContent>
-    </Dialog>
+        ) : null}
+        <form
+          className="grid gap-4"
+          onSubmit={(event) => {
+            event.preventDefault()
+            signIn.mutate({
+              method: "magicLink",
+              email: email.trim(),
+              callbackUrl,
+            })
+          }}
+        >
+          <div className="grid gap-2">
+            <Label htmlFor="sign-in-email">{m.auth_email_address()}</Label>
+            <Input
+              id="sign-in-email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          <Button type="submit" disabled={signIn.isPending}>
+            <Mail size={17} />
+            {signIn.isPending && signIn.variables?.method === "magicLink"
+              ? m.auth_sending()
+              : m.auth_email_link_action()}
+          </Button>
+        </form>
+        {passwordSignIn.enabled ? (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={signIn.isPending}
+            onClick={() => setShowPassword(true)}
+          >
+            <KeyRound size={17} />
+            {m.auth_password_use_action()}
+          </Button>
+        ) : null}
+      </div>
+    </>
   )
 }
 

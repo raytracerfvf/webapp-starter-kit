@@ -15,6 +15,7 @@ describe("sessionQueryOptions", () => {
     vi.mocked(getSessionContextFn).mockResolvedValue({
       session: null,
       socialProviders: { google: false, github: false },
+      passwordSignIn: { enabled: false, verifiesEmail: true },
     })
     // Mirrors the app's global staleTime (router.tsx); the session query must
     // override it, or a signed-out user keeps their session for five minutes.

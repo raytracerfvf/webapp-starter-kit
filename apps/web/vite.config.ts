@@ -11,6 +11,7 @@ import babel from "@rolldown/plugin-babel"
 import tailwindcss from "@tailwindcss/vite"
 import { devtools } from "@tanstack/devtools-vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import basicSsl from "@vitejs/plugin-basic-ssl"
 import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { visualizer } from "rollup-plugin-visualizer"
 import { defineConfig, type Plugin } from "vite"
@@ -76,11 +77,21 @@ function precompressClientAssets(): Plugin {
   }
 }
 
+// Set by scripts/dev-remote.mjs (`pnpm dev:tailnet`, `pnpm dev:lan`).
+const remoteOrigin = process.env.DEV_APP_ORIGIN
+// `pnpm dev:lan`: listen on the local network with a self-signed certificate.
+const lan = Boolean(process.env.DEV_LAN)
+
 export default defineConfig({
   envDir: path.resolve(import.meta.dirname, "../.."),
   resolve: { tsconfigPaths: true },
   define: { __APP_VERSION__: JSON.stringify(appVersion()) },
-  server: { port: 3000 },
+  server: {
+    port: 3000,
+    host: lan,
+    // localhost and IP addresses are always allowed; this adds the tailnet name.
+    ...(remoteOrigin ? { allowedHosts: [new URL(remoteOrigin).hostname] } : {}),
+  },
   build: { sourcemap: true },
   environments: { client: { build: {} } },
   assetsInclude: ["**/*.wasm"],
@@ -116,6 +127,7 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     precompressClientAssets(),
+    ...(lan ? [basicSsl()] : []),
     ...(process.env.ANALYZE
       ? [
           visualizer({

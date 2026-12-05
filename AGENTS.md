@@ -16,6 +16,7 @@ These commands are authoritative:
 
 ```bash
 pnpm dev              # web only            pnpm dev:all      # web + Python service
+pnpm dev:lan          # HTTPS on the LAN    pnpm dev:tailnet  # HTTPS on the tailnet (see tanstack-start skill)
 pnpm build            pnpm start            pnpm analyze
 
 pnpm lint             pnpm lint:react       pnpm format
@@ -45,7 +46,8 @@ The completion gate for a cross-cutting change is `pnpm check-all && pnpm test`.
 Local boot needs exactly two variables; everything else degrades to a safe default. `pnpm docker:up` provides
 Postgres 18 for `DATABASE_URL`; `BETTER_AUTH_SECRET` is distinct per environment and never `VITE_`-prefixed.
 Deployed environments additionally require `BETTER_AUTH_URL` and `VITE_SITE_ORIGIN` (exact public origins).
-Optional: `EMAIL_MODE` (`log` default — prints the magic link), OAuth pairs (`GOOGLE_*`/`GITHUB_*`, a provider
+Optional: `EMAIL_MODE` (`log` default — prints the magic link), `PASSWORD_SIGN_IN` and
+`PASSWORD_SIGN_UP_SKIP_VERIFICATION` (both `false` by default; see the auth-and-email skill), OAuth pairs (`GOOGLE_*`/`GITHUB_*`, a provider
 activates only with the full pair), `PYTHON_SERVICE_URL`/`PYTHON_SERVICE_SIGNING_SECRET` (enables `/api/python-service-demo`; the
 secret has a local default that production refuses), `VITE_POSTHOG_KEY`, `VITE_SEO_INDEXABLE`.
 
