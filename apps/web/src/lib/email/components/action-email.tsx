@@ -1,5 +1,5 @@
-import { Button, Text } from "@react-email/components"
 import type { ReactNode } from "react"
+import { Button, Text } from "react-email"
 
 import { EmailLayout } from "./email-layout"
 

@@ -102,6 +102,7 @@ export default defineConfig({
       project: "./i18n/project.inlang",
       outdir: "./i18n/paraglide",
       outputStructure: "message-modules",
+      emitTsDeclarations: true,
       cookieName: "PARAGLIDE_LOCALE",
       strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
       routeStrategies: [

@@ -56,7 +56,7 @@ start script through `--env-file-if-exists`, Drizzle Kit through `scripts/with-e
 and backfills through `--env-file-if-exists`. The env schemas
 in `lib/env/` reject invalid configuration at startup rather than degrading.
 
-Toolchain: Node `24.19.0` · pnpm `11.20.0` · Postgres `18` · TypeScript `7.0.2` · Python `3.13`. pnpm fails
+Toolchain: Node `24.19.0` · pnpm `11.29.0` · Postgres `18` · TypeScript `7.0.2` · Python `3.13`. pnpm fails
 installs on unapproved build scripts — review, then add the package to `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Stack

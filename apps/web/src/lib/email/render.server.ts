@@ -1,7 +1,7 @@
 import "@tanstack/react-start/server-only"
 
-import { render } from "@react-email/render"
 import type { ReactElement } from "react"
+import { render, toPlainText } from "react-email"
 
 export interface RenderedEmail {
   subject: string
@@ -13,9 +13,6 @@ export async function renderEmail(
   subject: string,
   element: ReactElement,
 ): Promise<RenderedEmail> {
-  const [html, text] = await Promise.all([
-    render(element),
-    render(element, { plainText: true }),
-  ])
-  return { subject, html, text }
+  const html = await render(element)
+  return { subject, html, text: toPlainText(html) }
 }

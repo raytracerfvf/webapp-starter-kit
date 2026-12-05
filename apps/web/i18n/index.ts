@@ -1,4 +1,4 @@
-export * as m from "./paraglide/messages"
+export * as m from "./paraglide/messages.js"
 export {
   baseLocale,
   deLocalizeUrl,
@@ -8,4 +8,4 @@ export {
   localizeHref,
   localizeUrl,
   setLocale,
-} from "./paraglide/runtime"
+} from "./paraglide/runtime.js"
