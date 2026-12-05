@@ -45,6 +45,7 @@ export function getRouter() {
         session: null,
         isAuthenticated: false,
         socialProviders: { google: false, github: false },
+        passwordSignIn: { enabled: false, verifiesEmail: true },
       },
     },
     defaultErrorComponent: DefaultErrorComponent,

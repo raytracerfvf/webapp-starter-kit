@@ -42,7 +42,7 @@
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "drizzle-kit": "0.31.10",
+    "drizzle-kit": "0.31.11",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

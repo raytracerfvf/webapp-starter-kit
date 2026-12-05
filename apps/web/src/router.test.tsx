@@ -54,13 +54,16 @@ describe("router loading integration", () => {
     const options = queryOptions({ queryKey: ["prefetched"], queryFn })
     const serverQueryClient = new QueryClient()
     serverQueryClient.setQueryData(options.queryKey, "prefetched")
+    // Mirrors the router-ssr-query-core payload, which it does not export.
     await hydrate({
-      dehydratedQueryClient: dehydrate(serverQueryClient),
-      queryStream: new ReadableStream({
-        start(controller) {
-          controller.close()
-        },
-      }),
+      query: {
+        initial: dehydrate(serverQueryClient).queries,
+        stream: new ReadableStream({
+          start(controller) {
+            controller.close()
+          },
+        }),
+      },
     })
     const view = renderHook(
       () => ({

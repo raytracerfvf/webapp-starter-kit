@@ -12,6 +12,8 @@
     "postinstall": "pnpm codegen",
     "dev": "turbo run dev --filter=@repo/web",
     "dev:all": "turbo run dev --parallel",
+    "dev:tailnet": "turbo run dev:tailnet --filter=@repo/web",
+    "dev:lan": "turbo run dev:lan --filter=@repo/web",
     "build": "turbo run build",
     "start": "pnpm --filter @repo/web start",
     "lint": "biome check . && pnpm lint:react && turbo run lint",
@@ -38,13 +40,13 @@
   },
   "devDependencies": {
     "@babel/core": "catalog:",
-    "@babel/eslint-parser": "8.0.1",
-    "@babel/preset-typescript": "8.0.1",
-    "@biomejs/biome": "2.5.7",
+    "@babel/eslint-parser": "8.1.5",
+    "@babel/preset-typescript": "8.1.5",
+    "@biomejs/biome": "2.6.10",
     "dotenv-cli": "catalog:",
-    "eslint": "10.8.0",
+    "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "turbo": "2.10.8",
+    "turbo": "2.11.13",
     "typescript": "catalog:"
   }
 }

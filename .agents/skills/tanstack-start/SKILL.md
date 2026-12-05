@@ -72,6 +72,12 @@ sanitizer → security headers → CSRF → SEO headers. Server-function
 errors are serialized before request middleware sees them, so `fnGuardMiddleware` sanitizes them as *function*
 middleware; both sanitizers share `sanitizeBoundaryError`.
 
+## Remote dev origins
+
+`pnpm dev:lan` and `pnpm dev:tailnet` point `BETTER_AUTH_URL`, `VITE_SITE_ORIGIN`, and `DEV_APP_ORIGIN` at the
+remote HTTPS origin, overriding `.env`. Auth then trusts only that origin: sign in through the printed URL, and
+register `<origin>/api/auth/callback/<provider>` for OAuth.
+
 ## Required tests
 
 - Search parsing, defaults, and `loaderDeps` behavior.

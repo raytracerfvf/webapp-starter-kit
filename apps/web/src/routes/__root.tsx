@@ -13,6 +13,7 @@ import { Header } from "@/components/layout/header"
 import { ThemeProvider } from "@/components/router/theme-provider"
 import { getLocale, getTextDirection, m } from "@/i18n"
 import type {
+  PasswordSignInAvailability,
   Session,
   SocialProviderAvailability,
   User,
@@ -29,14 +30,14 @@ export interface RouterContext {
     session: Session | null
     isAuthenticated: boolean
     socialProviders: SocialProviderAvailability
+    passwordSignIn: PasswordSignInAvailability
   }
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async ({ context }) => {
-    const { session, socialProviders } = await context.queryClient.fetchQuery(
-      sessionQueryOptions(),
-    )
+    const { session, socialProviders, passwordSignIn } =
+      await context.queryClient.fetchQuery(sessionQueryOptions())
     // Settles before any route component mounts, so no store can load a draft
     // this would have wiped.
     if (typeof window !== "undefined")
@@ -47,6 +48,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         session: session?.session ?? null,
         isAuthenticated: Boolean(session?.user && session?.session),
         socialProviders,
+        passwordSignIn,
       },
     }
   },

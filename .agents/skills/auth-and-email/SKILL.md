@@ -45,8 +45,9 @@ it for `timestamptz`, and app and DB both run UTC. Application-owned tables use 
   own `/api/auth` admin endpoints. `hooks.before` in `auth.server.ts` applies `lib/auth/admin-write-policy.ts`
   to `/admin/set-role` and `/admin/ban-user` only; unban and impersonation rely on the plugin's own checks.
   Disabled UI controls mirror the policy but are not the enforcement.
-- Other plugin admin endpoints (`update-user`, which also accepts `role`, `create-user`, `remove-user`,
-  `set-user-password`) bypass the policy; guard or disable any that can perform a policed write.
+- `disabledPaths` turns off `/admin/set-user-password` and `/admin/create-user`. Other plugin admin endpoints
+  (`update-user`, which also accepts `role`, `remove-user`) bypass the policy; guard or disable any that can
+  perform a policed write.
 - Blocking is the plugin's ban: it revokes sessions and blocks every sign-in method until lifted. Role and
   ban revocations lag already-issued cookies by up to the 5-minute cookie cache.
 - Bootstrap or recover an admin with `pnpm admin:promote <email>` after the target signs in once; the local
@@ -54,11 +55,18 @@ it for `timestamptz`, and app and DB both run UTC. Application-owned tables use 
 
 ## Security invariants
 
-- Rate limits use database storage so they hold across instances. Magic-link sign-in is 3/60s — relevant when
-  testing sign-in repeatedly.
+- Rate limits use database storage so they hold across instances, keyed per client IP from `AUTH_CLIENT_IP_HEADER`. Rules
+  live in `lib/auth/rate-limits.ts`; magic-link sign-in is 3/60s — relevant when testing sign-in repeatedly.
 - Do not enable account linking without provider-verified identity and an explicit trusted-provider list.
 - `POST /api/internal/auth-cleanup` requires `AUTH_CLEANUP_SECRET` in `x-cleanup-secret`, compared in constant
   time. Internal endpoints are never called from client code.
+
+## Password sign-in
+
+- `PASSWORD_SIGN_IN` gates it at runtime. With it off, leave the reset and verification callbacks unset: Better
+  Auth gates those endpoints on the callbacks, not on `enabled`.
+- Responses never reveal a registered address: keep `autoSignIn: false`, keep `customSyntheticUser` carrying
+  every admin-plugin user field, and send auth emails in the background.
 
 ## OAuth providers
 
@@ -90,6 +98,7 @@ production keys never go in the repository `.env`.
 ## Required checks
 
 - Magic-link issue, expiry, reuse rejection, sign-in, and sign-out.
+- Password sign-up, verification, reset, and change; with `PASSWORD_SIGN_IN` off, the endpoints reject.
 - Sign-out clears cached server data, awaits router auth-context rebuilding, and preserves the cache on failure.
 - Correct origins and callbacks for the environment.
 - Unauthorized direct server-function calls fail; cross-user and cross-tenant access fails.

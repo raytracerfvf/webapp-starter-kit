@@ -9,6 +9,12 @@ export const PostgresUrlSchema = z
     return Boolean(url.pathname && url.pathname !== "/") && !url.hash
   }, "must be a PostgreSQL URL with a database name and no fragment")
 
+// Explicit "true"/"false" only: z.coerce.boolean() would read "false" as true.
+const booleanFlag = z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((value) => value === "true")
+
 const nonBlankString = z
   .string()
   .min(1)
@@ -24,6 +30,14 @@ export const serverEnvShape = {
   DATABASE_URL: PostgresUrlSchema,
   BETTER_AUTH_SECRET: nonBlankString.min(32),
   BETTER_AUTH_URL: HttpOriginSchema.optional(),
+  // Must be a header the proxy in front of the app overwrites with the client
+  // IP; the default is Railway's.
+  AUTH_CLIENT_IP_HEADER: z
+    .string()
+    .regex(/^[A-Za-z0-9-]+$/)
+    .default("x-real-ip"),
+  PASSWORD_SIGN_IN: booleanFlag,
+  PASSWORD_SIGN_UP_SKIP_VERIFICATION: booleanFlag,
   EMAIL_MODE: z.enum(["log", "resend", "disabled"]).default("log"),
   RESEND_API_KEY: nonBlankString.optional(),
   GOOGLE_CLIENT_ID: nonBlankString.optional(),

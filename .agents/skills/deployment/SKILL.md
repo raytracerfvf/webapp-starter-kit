@@ -58,6 +58,8 @@ project, service, environment, and ref are confirmed. Production is always a sep
 - The workflow installs the workspace with `--ignore-scripts` because `railway run … pnpm db:migrate:deploy`
   executes locally with injected service variables. When `PUBLIC_ORIGIN` is set, the release gates on
   `/api/health` reporting `status: ok`.
+- Auth rate limits key on `AUTH_CLIENT_IP_HEADER` (default `x-real-ip`, which Railway's edge sets). After the
+  first deploy, confirm a spoofed client value is overwritten; behind another proxy, set a header it overwrites.
 
 ## Before the first shared environment
 

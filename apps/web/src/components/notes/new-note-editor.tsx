@@ -73,7 +73,6 @@ export function NewNoteEditor() {
           // Dismissing clears the intent so back/forward does not re-open it.
           if (!open) clearIntent()
         }}
-        socialProviders={auth.socialProviders}
         redirectPath={locationHref}
       />
     </>

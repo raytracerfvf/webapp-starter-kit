@@ -16,6 +16,29 @@ describe("ServerEnvSchema", () => {
     expectTypeOf(environment.BETTER_AUTH_URL).toEqualTypeOf<string>()
   })
 
+  it("reads password flags as explicit booleans that default off", () => {
+    expect(ServerEnvSchema.parse(minimumEnvironment)).toMatchObject({
+      PASSWORD_SIGN_IN: false,
+      PASSWORD_SIGN_UP_SKIP_VERIFICATION: false,
+    })
+    expect(
+      ServerEnvSchema.parse({
+        ...minimumEnvironment,
+        PASSWORD_SIGN_IN: "true",
+        PASSWORD_SIGN_UP_SKIP_VERIFICATION: "false",
+      }),
+    ).toMatchObject({
+      PASSWORD_SIGN_IN: true,
+      PASSWORD_SIGN_UP_SKIP_VERIFICATION: false,
+    })
+    expect(
+      ServerEnvSchema.safeParse({
+        ...minimumEnvironment,
+        PASSWORD_SIGN_IN: "1",
+      }).success,
+    ).toBe(false)
+  })
+
   it("requires an explicit HTTP origin in production", () => {
     expect(
       ServerEnvSchema.safeParse({
