@@ -58,12 +58,8 @@ project, service, environment, and ref are confirmed. Production is always a sep
 - The workflow installs the workspace with `--ignore-scripts` because `railway run … pnpm db:migrate:deploy`
   executes locally with injected service variables. When `PUBLIC_ORIGIN` is set, the release gates on
   `/api/health` reporting `status: ok`.
-- Better Auth keys its per-IP rate limits on `X-Real-IP` only (`advanced.ipAddress` in `auth.server.ts`), which
-  Railway's edge sets to the client address. Railway does not document whether it overwrites a client-sent
-  `X-Real-IP`; after the first deploy, send one with a spoofed value and confirm the limits still count the
-  real address. Behind any other proxy, change the header to one that proxy overwrites. A request with no
-  usable IP falls into Better Auth's shared fallback bucket and logs a one-time warning; that warning in
-  production means the header is wrong.
+- Auth rate limits key on `X-Real-IP`, which Railway's edge sets. After the first deploy, confirm a spoofed
+  client `X-Real-IP` is overwritten; behind another proxy, switch to a header that proxy overwrites.
 
 ## Before the first shared environment
 
