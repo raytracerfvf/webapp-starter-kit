@@ -140,9 +140,8 @@ export const auth = betterAuth({
     useSecureCookies: serverEnv.NODE_ENV === "production",
     cookiePrefix: "webapp",
     database: { joins: true },
-    // Per-IP rate limits key on this. Railway's edge sets X-Real-IP to the
-    // client address (Public Networking → Specs & Limits).
-    ipAddress: { ipAddressHeaders: ["x-real-ip"] },
+    // Per-IP rate limits key on this.
+    ipAddress: { ipAddressHeaders: [serverEnv.AUTH_CLIENT_IP_HEADER] },
   },
   rateLimit: {
     enabled: true,

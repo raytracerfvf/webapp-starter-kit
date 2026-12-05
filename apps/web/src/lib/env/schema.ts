@@ -30,6 +30,12 @@ export const serverEnvShape = {
   DATABASE_URL: PostgresUrlSchema,
   BETTER_AUTH_SECRET: nonBlankString.min(32),
   BETTER_AUTH_URL: HttpOriginSchema.optional(),
+  // Must be a header the proxy in front of the app overwrites with the client
+  // IP; the default is Railway's.
+  AUTH_CLIENT_IP_HEADER: z
+    .string()
+    .regex(/^[A-Za-z0-9-]+$/)
+    .default("x-real-ip"),
   PASSWORD_SIGN_IN: booleanFlag,
   PASSWORD_SIGN_UP_SKIP_VERIFICATION: booleanFlag,
   EMAIL_MODE: z.enum(["log", "resend", "disabled"]).default("log"),

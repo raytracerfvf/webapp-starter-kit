@@ -47,7 +47,7 @@ Local boot needs exactly two variables; everything else degrades to a safe defau
 Postgres 18 for `DATABASE_URL`; `BETTER_AUTH_SECRET` is distinct per environment and never `VITE_`-prefixed.
 Deployed environments additionally require `BETTER_AUTH_URL` and `VITE_SITE_ORIGIN` (exact public origins).
 Optional: `EMAIL_MODE` (`log` default — prints the magic link), `PASSWORD_SIGN_IN`/
-`PASSWORD_SIGN_UP_SKIP_VERIFICATION` (default `false`), OAuth pairs (`GOOGLE_*`/`GITHUB_*`, a provider
+`PASSWORD_SIGN_UP_SKIP_VERIFICATION` (default `false`), `AUTH_CLIENT_IP_HEADER` (default `x-real-ip`), OAuth pairs (`GOOGLE_*`/`GITHUB_*`, a provider
 activates only with the full pair), `PYTHON_SERVICE_URL`/`PYTHON_SERVICE_SIGNING_SECRET` (enables `/api/python-service-demo`; the
 secret has a local default that production refuses), `VITE_POSTHOG_KEY`, `VITE_SEO_INDEXABLE`.
 

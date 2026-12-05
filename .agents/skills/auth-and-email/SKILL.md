@@ -55,7 +55,7 @@ it for `timestamptz`, and app and DB both run UTC. Application-owned tables use 
 
 ## Security invariants
 
-- Rate limits use database storage so they hold across instances, keyed per client IP from `X-Real-IP`. Rules
+- Rate limits use database storage so they hold across instances, keyed per client IP from `AUTH_CLIENT_IP_HEADER`. Rules
   live in `lib/auth/rate-limits.ts`; magic-link sign-in is 3/60s — relevant when testing sign-in repeatedly.
 - Do not enable account linking without provider-verified identity and an explicit trusted-provider list.
 - `POST /api/internal/auth-cleanup` requires `AUTH_CLEANUP_SECRET` in `x-cleanup-secret`, compared in constant
